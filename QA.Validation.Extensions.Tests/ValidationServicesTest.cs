@@ -408,7 +408,6 @@ namespace QA.Validation.Extensions.Tests
 
         [TestMethod]
         [TestCategory("ValidationServices: generation")]
-        [ExpectedException(typeof(XamlObjectWriterException))]
         public void Test_GenerateXamlValidatorText_Checks_That_Alias_Is_Required()
         {
             List<PropertyDefinition> definitions = new List<PropertyDefinition>()
@@ -417,7 +416,19 @@ namespace QA.Validation.Extensions.Tests
             };
 
             var result = ValidationServices.GenerateXamlValidatorText(definitions);
-            XamlConfigurationParser.CreateFrom(result);
+            try
+            {
+                XamlConfigurationParser.CreateFrom(result);
+                Assert.Fail("Expected exception when Alias is empty.");
+            }
+            catch (Exception ex) when (
+                ex is TargetInvocationException ||
+                ex is XamlObjectWriterException ||
+                ex is ArgumentNullException)
+            {
+                // DeferCompile → TargetInvocationException(ArgumentNullException value.Alias)
+                // InvokerOptions.None → XamlObjectWriterException
+            }
         }
 
         [TestMethod]
