@@ -8,7 +8,6 @@ namespace QA.Validation.Xaml
     /// Класс описания одного поля модели. Включает ключ, название, тип и комментарий
     /// </summary>
     [DictionaryKeyProperty("Alias")]
-    [UsableDuringInitialization(true)]
     [DebuggerDisplay("{Alias}-{PropertyName}")]
     [Serializable]
     public class PropertyDefinition : IEquatable<PropertyDefinition>, ICloneable
