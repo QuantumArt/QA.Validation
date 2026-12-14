@@ -4,6 +4,7 @@ using System.Diagnostics;
 using System.Globalization;
 using System.Reflection;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using Portable.Xaml;
 using QA.Configuration;
 using QA.Validation.Xaml;
 using QA.Validation.Xaml.Extensions.Conditions;
@@ -407,7 +408,6 @@ namespace QA.Validation.Extensions.Tests
 
         [TestMethod]
         [TestCategory("ValidationServices: generation")]
-        [ExpectedException(typeof(TargetInvocationException))]
         public void Test_GenerateXamlValidatorText_Checks_That_Alias_Is_Required()
         {
             List<PropertyDefinition> definitions = new List<PropertyDefinition>()
@@ -416,7 +416,19 @@ namespace QA.Validation.Extensions.Tests
             };
 
             var result = ValidationServices.GenerateXamlValidatorText(definitions);
-            XamlConfigurationParser.CreateFrom(result);
+            try
+            {
+                XamlConfigurationParser.CreateFrom(result);
+                Assert.Fail("Expected exception when Alias is empty.");
+            }
+            catch (Exception ex) when (
+                ex is TargetInvocationException ||
+                ex is XamlObjectWriterException ||
+                ex is ArgumentNullException)
+            {
+                // DeferCompile → TargetInvocationException(ArgumentNullException value.Alias)
+                // InvokerOptions.None → XamlObjectWriterException
+            }
         }
 
         [TestMethod]

@@ -6,7 +6,6 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Xml.Linq;
 using QA.Configuration;
-using Portable.Xaml;
 
 namespace QA.Validation.Xaml.Initialization
 {
@@ -263,14 +262,14 @@ namespace QA.Validation.Xaml.Initialization
         {
             return GetOrPut(GetHashKey(text + dynamicResourceText, "validator"),
                 useCache,
-                () => (IDictionaryValidator)XamlServices.Parse(text));
+                () => (IDictionaryValidator)XamlConfigurationParser.CreateFrom(text));
         }
 
         protected DynamicResourceDictionaryContainer GetResourceDictionary(string text, bool useCache = true)
         {
             return GetOrPut(GetHashKey(text, "resource"),
                 useCache,
-                () => (DynamicResourceDictionaryContainer)XamlServices.Parse(text));
+                () => (DynamicResourceDictionaryContainer)XamlConfigurationParser.CreateFrom(text));
         }
 
         protected T GetOrPut<T>(string key, bool useCache, Func<T> valueProvider)
